@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Profesionales - Innovento</title>
+  <link rel="stylesheet" th:href="@{/estilos.css}" />
+</head>
+<body class="panel">
+  <header class="panel-header">
+    <h1>Gestión de Profesionales</h1>
+    <a th:href="@{/admin/panel}">Volver al panel</a>
+  </header>
+
+  <section class="panel-content">
+    <div class="panel-box">
+      <h2>Registrar / Editar Profesional</h2>
+      <form th:action="@{/admin/profesionales/guardar}" method="post" th:object="${profesional}">
+        <input type="hidden" th:field="*{id}" />
+
+        <input type="text" th:field="*{especialidad}" placeholder="Especialidad" required />
+        <input type="datetime-local" th:field="*{horario_disponible}" placeholder="Horario disponible" />
+
+        <select th:field="*{usuario.id}" required>
+          <option value="">Selecciona un usuario</option>
+          <option th:each="u : ${listaUsuarios}" th:value="${u.id}" th:text="${u.nombre + ' (' + u.email + ')'}"></option>
+        </select>
+
+        <button class="btn" type="submit"
+          th:text="${profesional.id} != null ? 'Actualizar Profesional' : 'Registrar Profesional'">
+          Registrar Profesional
+        </button>
+      </form>
+    </div>
+
+    <div class="panel-box">
+      <h2>Profesionales Registrados</h2>
+      <table border="1" style="width:100%; text-align:left;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Especialidad</th>
+            <th>Horario Disponible</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${listaProfesionales}">
+            <td th:text="${p.id}"></td>
+            <td th:text="${p.especialidad}"></td>
+            <td th:text="${p.horario_disponible != null ? #dates.format(p.horario_disponible, 'yyyy-MM-dd HH:mm') : 'N/A'}"></td>
+            <td>
+              <a th:href="@{'/admin/profesionales/editar/' + ${p.id}}" class="btn btn-edit">Editar</a>
+              <a th:href="@{'/admin/profesionales/eliminar/' + ${p.id}}" class="btn btn-delete" data-confirm="¿Eliminar profesional?">Eliminar</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script th:src="@{/js/ui.js}"></script>
+</body>
+</html>

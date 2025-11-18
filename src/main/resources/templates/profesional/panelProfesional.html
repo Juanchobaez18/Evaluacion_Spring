@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel del Profesional - Innovento</title>
+  <link rel="stylesheet" th:href="@{/estilos.css}" />
+</head>
+<body class="panel">
+  <header class="panel-header">
+    <h1>Panel del Profesional</h1>
+    <a th:href="@{/usuario/logout}">Cerrar sesión</a>
+  </header>
+
+  <section class="panel-content">
+    <div class="panel-box">
+      <h2>Mis Citas</h2>
+      <table border="1" style="width:100%; text-align:left;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Servicio</th>
+            <th>Fecha/Hora</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${citas}">
+            <td th:text="${c.id}"></td>
+            <td th:text="${c.usuario != null ? c.usuario.nombre : 'N/A'}"></td>
+            <td th:text="${c.servicio != null ? c.servicio.nombre : 'N/A'}"></td>
+            <td th:text="${#dates.format(c.fecha_hora, 'yyyy-MM-dd HH:mm')}"></td>
+            <td th:text="${c.estado}"></td>
+            <td>
+              <form th:action="@{'/profesional/citas/completar/' + ${c.id}}" method="post" style="display:inline;">
+                <button type="submit">Completar</button>
+              </form>
+              <form th:action="@{'/profesional/citas/cancelar/' + ${c.id}}" method="post" style="display:inline;">
+                <button type="submit">Cancelar</button>
+              </form>
+              <a th:href="@{'/profesional/citas/aplazar/' + ${c.id}}" class="btn">Aplazar</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script th:src="@{/js/ui.js}"></script>
+</body>
+</html>

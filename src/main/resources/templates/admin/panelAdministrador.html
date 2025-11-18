@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Panel de Administración - Innovento</title>
+	<link rel="stylesheet" th:href="@{/estilos.css}" />
+</head>
+
+<body class="panel">
+	<header class="panel-header">
+		<h1>Panel de Administración</h1>
+		<a style="float:right" th:href="@{/usuario/logout}">Cerrar sesión</a>
+		<a style="margin-right:1rem" th:href="@{/admin/profesionales}">Gestionar profesionales</a>
+	</header>
+
+	<section class="panel-content">
+
+		<!-- SECCIÓN SERVICIOS -->
+		<div class="panel-box">
+			<h2>Gestión de Servicios</h2>
+
+			<!-- FORMULARIO DE REGISTRO -->
+			<form th:action="@{/admin/guardarServicio}" method="post" th:object="${servicio}">
+				<input type="hidden" th:field="*{id}" />
+
+				<input type="text" th:field="*{nombre}" placeholder="Nombre del servicio" required />
+				<input type="text" th:field="*{duracion}" placeholder="Duración (ej: 1 hora)" required />
+				<input type="number" th:field="*{precio}" placeholder="Precio" required />
+				<input type="text" th:field="*{descripcion}" placeholder="Descripción" required />
+
+				<button class="btn" type="submit"
+					th:text="${servicio.id} != null ? 'Actualizar Servicio' : 'Registrar Servicio'">
+					Registrar Servicio
+				</button>
+			</form>
+
+
+			<hr>
+
+			<h3>Servicios Registrados</h3>
+			<div>
+				<table border="1" style="width:100%; text-align:left;">
+					<thead>
+						<tr>
+							<th>Nombre</th>
+							<th>Duración</th>
+							<th>Precio</th>
+							<th>Descripción</th>
+							<th>Editar</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="serv : ${listaServicios}">
+							<td th:text="${serv.nombre}"></td>
+							<td th:text="${serv.duracion}"></td>
+							<td th:text="${serv.precio}"></td>
+							<td th:text="${serv.descripcion}"></td>
+							<td>
+								<a th:href="@{'/admin/editarServicio/' + ${serv.id}}" class="btn btn-edit">Editar</a>
+								<a th:href="@{'/admin/eliminarServicio/' + ${serv.id}}" class="btn btn-delete" data-confirm="¿Seguro que deseas eliminar este servicio?">Eliminar</a>
+							</td>
+
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+		<!-- SECCIÓN CITAS -->
+		<div class="panel-box">
+			<h2>Gestión de Citas</h2>
+			<table border="1" style="width:100%; text-align:left;">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Usuario</th>
+						<th>Profesional</th>
+						<th>Servicio</th>
+						<th>Fecha/Hora</th>
+						<th>Estado</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="c : ${listaCitas}">
+						<td th:text="${c.id}"></td>
+						<td th:text="${c.usuario != null ? c.usuario.nombre : 'N/A'}"></td>
+						<td th:text="${c.profesional != null && c.profesional.usuario != null ? c.profesional.usuario.nombre : (c.profesional != null ? 'ID ' + c.profesional.id : 'N/A')}"></td>
+						<td th:text="${c.servicio != null ? c.servicio.nombre : 'N/A'}"></td>
+						<td th:text="${#dates.format(c.fecha_hora, 'yyyy-MM-dd HH:mm')}"></td>
+						<td th:text="${c.estado}"></td>
+						<td>
+							<form th:action="@{'/admin/citas/cambiar-estado/' + ${c.id}}" method="post" style="display:inline-block;">
+								<select name="estado">
+									<option value="Pendiente" th:selected="${c.estado=='Pendiente'}">Pendiente</option>
+									<option value="Confirmada" th:selected="${c.estado=='Confirmada'}">Confirmada</option>
+									<option value="Cancelada" th:selected="${c.estado=='Cancelada'}">Cancelada</option>
+								</select>
+								<button class="btn">Guardar</button>
+							</form>
+							<form th:action="@{'/admin/citas/eliminar/' + ${c.id}}" method="post" style="display:inline-block;" data-confirm="¿Eliminar cita?">
+								<button class="btn btn-delete">Eliminar</button>
+							</form>
+							<form th:action="@{'/admin/citas/asignar-profesional/' + ${c.id}}" method="post" style="display:inline-block;">
+								<select name="profesionalId">
+									<option value="">Asignar profesional</option>
+									<option th:each="p : ${listaProfesionales}" th:value="${p.id}" th:text="${p.usuario != null ? p.usuario.nombre : 'Profesional ' + p.id}" th:selected="${c.profesional != null && p.id == c.profesional.id}"></option>
+								</select>
+								<button class="btn">Asignar</button>
+							</form>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		</div>
+
+	</section>
+	<script th:src="@{/js/ui.js}"></script>
+</body>
+
+</html>

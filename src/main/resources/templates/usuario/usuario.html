@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"  xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal del Usuario - Innovento</title>
+  <link rel="stylesheet" th:href="@{/estilos.css}">
+</head>
+<body class="panel">
+  <header class="panel-header">
+	<h1>Bienvenido 👋 <span th:text="${usuario != null ? usuario.nombre : ''}"></span></h1>
+	 
+	  <a th:href="@{/usuario/logout}">Cerrar sesión</a>
+  </header>
+
+  <section class="panel-content">
+    <div class="panel-box">
+      <h2>Agendar Nueva Cita</h2>
+      <form th:action="@{/usuario/citas/crear}" method="post">
+        <select name="servicioId" required>
+          <option value="">Selecciona un servicio</option>
+          <option th:each="s : ${servicios}" th:value="${s.id}" th:text="${s.nombre}"></option>
+        </select>
+        <input type="datetime-local" name="fecha_hora" required>
+        <button class="btn">Agendar</button>
+      </form>
+    </div>
+
+    <div class="panel-box">
+      <h2>Mis Citas</h2>
+      <table border="1" style="width:100%; text-align:left;">
+        <thead>
+          <tr>
+            <th>Servicio</th>
+            <th>Fecha/Hora</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${misCitas}">
+            <td th:text="${c.servicio != null ? c.servicio.nombre : 'N/A'}"></td>
+            <td th:text="${#dates.format(c.fecha_hora, 'yyyy-MM-dd HH:mm')}"></td>
+            <td th:text="${c.estado}"></td>
+            <td>
+              <form th:action="@{'/usuario/citas/cancelar/' + ${c.id}}" method="post" style="display:inline-block;" data-confirm="¿Deseas cancelar esta cita?">
+                <button class="btn btn-delete">Cancelar</button>
+              </form>
+              <form th:action="@{'/usuario/citas/reprogramar/' + ${c.id}}" method="post" style="display:inline-block;">
+                <input type="datetime-local" name="fecha_hora" required>
+                <button class="btn">Reprogramar</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <script th:src="@{/js/ui.js}"></script>
+</body>
+</html>
